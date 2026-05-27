@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nova Systems | Soluciones Digitales</title>
+    <style>
+        /* BASE Y CONFIGURACIÓN GENERAL */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #06070d;
+            color: #ffffff;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* LIENZO PARA EL FONDO EN MOVIMIENTO */
+        #bg-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        /* SECCIÓN 1: PORTADA DE INICIO */
+        .hero-section {
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 20px;
+            transition: all 0.6s ease-in-out;
+            position: absolute;
+            width: 100%;
+            top: 0;
+            left: 0;
+            z-index: 10;
+        }
+
+        /* EFECTO ANIMADO PARA LOS TÍTULOS */
+        .animated-title {
+            font-size: 3.8rem;
+            font-weight: 800;
+            letter-spacing: 3px;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+            background: linear-gradient(90deg, #00f2fe, #f355da, #00f2fe);
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: shineText 4s linear infinite, glowPulse 3s ease-in-out infinite alternate;
+        }
+
+        @keyframes shineText {
+            to { background-position: 200% center; }
+        }
+
+        @keyframes glowPulse {
+            from { filter: drop-shadow(0 0 8px rgba(0, 242, 254, 0.2)); }
+            to { filter: drop-shadow(0 0 25px rgba(243, 85, 218, 0.6)); }
+        }
+
+        .hero-subtitle {
+            font-size: 1.2rem;
+            color: #a0aec0;
+            max-width: 600px;
+            margin-bottom: 40px;
+            line-height: 1.6;
+        }
+
+        .btn-comenzar {
+            background: transparent;
+            color: #ffffff;
+            border: 2px solid #00f2fe;
+            padding: 15px 40px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 15px rgba(0, 242, 254, 0.2);
+        }
+
+        .btn-comenzar:hover {
+            background: #00f2fe;
+            color: #0a0b10;
+            box-shadow: 0 0 35px rgba(0, 242, 254, 0.6);
+            transform: scale(1.05);
+        }
+
+        /* SECCIÓN 2: MENÚ Y CONTENIDO PRINCIPAL */
+        .main-content {
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(50px);
+            transition: all 0.8s ease-in-out;
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 80px 20px;
+        }
+
+        .hero-hidden {
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-50px);
+            pointer-events: none;
+        }
+
+        .content-visible {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+
+        .section-desc {
+            text-align: center;
+            color: #a0aec0;
+            margin-bottom: 60px;
+            font-size: 1.1rem;
+        }
+
+        /* FILAS DEL CATÁLOGO */
+        .services-list {
+            display: flex;
+            flex-direction: column;
+            gap: 40px;
+            margin-bottom: 80px;
+        }
+
+        .service-card {
+            background: rgba(13, 15, 28, 0.75);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 16px;
+            padding: 40px;
+            backdrop-filter: blur(12px);
+            transition: all 0.3s ease;
+        }
+
+        .service-card:hover {
+            border-color: #00f2fe;
+            box-shadow: 0 10px 30px rgba(0, 242, 254, 0.05);
+        }
+
+        .service-header {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .service-icon {
+            font-size: 2.3rem;
+        }
+
+        .service-card h3 {
+            font-size: 1.8rem;
+            color: #ffffff;
+        }
+
+        .service-desc-text {
+            color: #a0aec0;
+            font-size: 1rem;
+            line-height: 1.6;
+            margin-bottom: 25px;
+        }
+
+        /* ESCALAS DE PRECIOS */
+        .catalog-tiers {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .tier {
+            background: rgba(6, 7, 13, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.03);
+            border-radius: 12px;
+            padding: 20px;
+        }
+
+        .tier-name {
+            font-weight: 700;
+            font-size: 1.1rem;
+            margin-bottom: 8px;
+        }
+
+        .tier-basic { color: #cbd5e1; }
+        .tier-inter { color: #00f2fe; }
+        .tier-pro { color: #f355da; }
+
+        .tier p {
+            color: #94a3b8;
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+
+        /* CONTENEDOR DE BOTONES DOBLES (CONTACTO) */
+        .contact-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .btn-contact {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            transition: all 0.3s ease;
+        }
+
+        .btn-discord {
+            background: #5865F2;
+            color: #ffffff;
+        }
+
+        .btn-discord:hover {
+            box-shadow: 0 0 20px rgba(88, 101, 242, 0.5);
+            transform: translateY(-2px);
+        }
+
+        .btn-whatsapp {
+            background: #25D366;
+            color: #ffffff;
+        }
+
+        .btn-whatsapp:hover {
+            box-shadow: 0 0 20px rgba(37, 211, 102, 0.5);
+            transform: translateY(-2px);
+        }
+
+        /* REFERENCIAS */
+        .testimonials-section {
+            margin-top: 40px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            padding-top: 60px;
+        }
+
+        .testimonials-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+        }
+
+        .testimonial-card {
+            background: rgba(13, 15, 28, 0.6);
+            border-left: 4px solid #f355da;
+            border-radius: 0 16px 16px 0;
+            padding: 25px;
+        }
+
+        .testimonial-text {
+            color: #cbd5e1;
+            font-style: italic;
+            font-size: 0.95rem;
+            line-height: 1.6;
+            margin-bottom: 15px;
+        }
+
+        .testimonial-client {
+            font-weight: 700;
+            color: #ffffff;
+            font-size: 0.9rem;
+        }
+
+        .testimonial-company {
+            color: #f355da;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-top: 2px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- LIENZO DE PARTICULAS (MOVIMIENTO INTERACTIVO) -->
+    <canvas id="bg-canvas"></canvas>
+
+    <!-- PORTADA DE INICIO -->
+    <section class="hero-section" id="hero">
+        <h1 class="animated-title">Nova Systems</h1>
+        <p class="hero-subtitle">Elevamos tu negocio al siguiente nivel con desarrollo de software avanzado, diseño de alto impacto y automatización inteligente.</p>
+        <button class="btn-comenzar" onclick="activarMenu()">Comenzar</button>
+    </section>
+
+    <!-- MENÚ CENTRAL Y REFERENCIAS -->
+    <main class="main-content" id="content">
+        
+        <h2 class="animated-title" style="font-size: 2.5rem; text-align: center; margin-bottom: 10px;">Catálogo de Servicios</h2>
+        <p class="section-desc">Estructuras flexibles adaptadas al presupuesto de tu negocio o comunidad.</p>
+
+        <div class="services-list">
+            
+            <!-- WEB -->
+            <div class="service-card">
+                <div class="service-header">
+                    <div class="service-icon">🌐</div>
+                    <h3>Desarrollo & Páginas Web</h3>
+                </div>
+                <p class="service-desc-text">Estructuramos tu sitio web con tecnologías modernas. Velocidad extrema y adaptabilidad total a celulares.</p>
+                
+                <div class="catalog-tiers">
+                    <div class="tier"><div class="tier-name tier-basic">Plan Básico</div><p>Páginas de aterrizaje (Landing Pages) simples o portafolios estáticos de una sección.</p></div>
+                    <div class="tier"><div class="tier-name tier-inter">Plan Intermedio</div><p>Sitios web corporativos multi-sección con formularios integrados y menús dinámicos.</p></div>
+                    <div class="tier"><div class="tier-name tier-pro">Plan Profesional</div><p>Sistemas avanzados, bases de datos integradas, animaciones complejas y plataformas optimizadas.</p></div>
+                </div>
+                
+                <div class="contact-actions">
+                    <a href="https://discord.com/users/sebas.dev23" target="_blank" class="btn-contact btn-discord">Abrir Discord (sebas.dev23)</a>
+                    <a href="https://wa.me/584220992433?text=Hola%20Nova%20Systems,%20vi%20tu%20catálogo%20y%20quiero%20consultar%20por%20una%20Página%20Web" target="_blank" class="btn-contact btn-whatsapp">Enviar WhatsApp Directo</a>
+                </div>
+            </div>
+
+            <!-- DISEÑO -->
+            <div class="service-card">
+                <div class="service-header">
+                    <div class="service-icon">🎨</div>
+                    <h3>Diseño Gráfico de Alto Rendimiento</h3>
+                </div>
+                <p class="service-desc-text">Identidades visuales agresivas, modernas y profesionales pensadas para destacar en cualquier plataforma.</p>
+                
+                <div class="catalog-tiers">
+                    <div class="tier"><div class="tier-name tier-basic">Diseño Básico</div><p>Banners para redes sociales, miniaturas individuales para canales y ediciones puntuales.</p></div>
+                    <div class="tier"><div class="tier-name tier-inter">Diseño Avanzado</div><p>Logotipos vectoriales, flyeres publicitarios complejos y recursos para marcas digitales.</p></div>
+                    <div class="tier"><div class="tier-name tier-pro">Identidad Premium</div><p>Kits completos de marca (Branding). Estéticas Y2K, cyber/neon para clanes, comunidades y empresas.</p></div>
+                </div>
+                
+                <div class="contact-actions">
+                    <a href="https://discord.com/users/sebas.dev23" target="_blank" class="btn-contact btn-discord">Abrir Discord (sebas.dev23)</a>
+                    <a href="https://wa.me/584220992433?text=Hola%20Nova%20Systems,%20vi%20tu%20catálogo%20y%20quiero%20consultar%20por%20Diseño%20Gráfico" target="_blank" class="btn-contact btn-whatsapp">Enviar WhatsApp Directo</a>
+                </div>
+            </div>
+
+            <!-- BOTS -->
+            <div class="service-card">
+                <div class="service-header">
+                    <div class="service-icon">🤖</div>
+                    <h3>Sistemas & Bots de Discord</h3>
+                </div>
+                <p class="service-desc-text">Automatización absoluta para comunidades exigentes. Seguridad informática, entretenimiento y administración.</p>
+                
+                <div class="catalog-tiers">
+                    <div class="tier"><div class="tier-name tier-basic">Bot de Moderación</div><p>Sistemas anti-raid automáticos, comandos de administración y registro interno de logs.</p></div>
+                    <div class="tier"><div class="tier-name tier-inter">Bot de Comunidad</div><p>Roles por reacciones, bienvenidas gráficas personalizadas y comandos de entretenimiento.</p></div>
+                    <div class="tier"><div class="tier-name tier-pro">Sistemas Avanzados</div><p>Sistemas de economía virtual, interconexión de servidores de juego (SAMP/MTA) y automatización a medida.</p></div>
+                </div>
+                
+                <div class="contact-actions">
+                    <a href="https://discord.com/users/sebas.dev23" target="_blank" class="btn-contact btn-discord">Abrir Discord (sebas.dev23)</a>
+                    <a href="https://wa.me/584220992433?text=Hola%20Nova%20Systems,%20vi%20tu%20catálogo%20y%20quiero%20consultar%20por%20Sistemas%20de%20Bots" target="_blank" class="btn-contact btn-whatsapp">Enviar WhatsApp Directo</a>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- SECCIÓN DE REFERENCIAS -->
+        <section class="testimonials-section">
+            <h2 class="animated-title" style="font-size: 2rem; margin-bottom: 40px; text-align: center;">Referencias de Clientes</h2>
+            <div class="testimonials-grid">
+                <div class="testimonial-card">
+                    <p class="testimonial-text">"El equipo de Nova Systems desarrolló la página de nuestro local y las ventas aumentaron de inmediato. El bot de Discord para nuestra comunidad automatizó todo el soporte. ¡Excelente servicio técnico!"</p>
+                    <div class="testimonial-client">Carlos Mendoza</div>
+                    <div class="testimonial-company">Director de Alpha Store</div>
+                </div>
+                <div class="testimonial-card" style="border-left-color: #00f2fe;">
+                    <p class="testimonial-text">"Pedí un rediseño de marca y un bot de moderación avanzado. El código está limpísimo y el estilo neon del logo superó por completo mis expectativas. Trabajo rápido y profesional."</p>
+                    <div class="testimonial-client">Elena Rodríguez</div>
+                    <div class="testimonial-company">CEO de Nexora Clan</div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- PROGRAMACIÓN DEL EFECTO DE FONDO INTERACTIVO Y TRANSICIONES -->
+    <script>
+        // Control de secciones
+        function activarMenu() {
+            document.getElementById('hero').classList.add('hero-hidden');
+            setTimeout(() => {
+                document.getElementById('content').classList.add('content-visible');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }, 400);
+        }
+
+        // Animación de partículas en el fondo (Canvas)
+        const canvas = document.getElementById('bg-canvas');
+        const ctx = canvas.getContext('2d');
+
+        let particlesArray = [];
+        const numberOfParticles = 45;
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        class Particle {
+            constructor() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.size = Math.random() * 2 + 0.5;
+                this.speedX = Math.random() * 0.4 - 0.2;
+                this.speedY = Math.random() * 0.4 - 0.2;
+                this.color = Math.random() > 0.5 ? 'rgba(0, 242, 254, 0.25)' : 'rgba(243, 85, 218, 0.2)';
+            }
+            update() {
+                this.x += this.speedX;
+                this.y += this.speedY;
+
+                if (this.x > canvas.width) this.x = 0;
+                if (this.x < 0) this.x = canvas.width;
+                if (this.y > canvas.height) this.y = 0;
+                if (this.y < 0) this.y = canvas.height;
+            }
+            draw() {
+                ctx.fillStyle = this.color;
+                ctx.shadowBlur = 10;
+                ctx.shadowColor = this.color;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        function init() {
+            particlesArray = [];
+            for (let i = 0; i < numberOfParticles; i++) {
+                particlesArray.push(new Particle());
+            }
+        }
+
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = 'rgba(6, 7, 13, 1)';
+            
+            for (let i = 0; i < particlesArray.length; i++) {
+                particlesArray[i].update();
+                particlesArray[i].draw();
+            }
+            requestAnimationFrame(animate);
+        }
+
+        init();
+        animate();
+    </script>
+</body>
+</html>
